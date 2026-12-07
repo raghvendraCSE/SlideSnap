@@ -1,0 +1,9 @@
+streamlit
+opencv-python-headless
+Pillow
+ImageHash
+numpy
+python-pptx
+reportlab
+yt-dlp[default]
+pytesseract
