@@ -1,67 +1,207 @@
-# YouTube Lecture to PowerPoint
+# 🎓 SlideSnap – YouTube Lecture to PowerPoint
 
-## Windows setup
+**Turn lecture videos into PowerPoint presentations automatically.**
 
-Run these commands in PowerShell from this folder:
+SlideSnap is a Python-based application that detects presentation slides in YouTube lecture videos or uploaded video files. It identifies slide changes, waits for transitions to settle, captures clear frames, removes near-duplicate slides, and exports the results into PowerPoint, PDF, and image formats.
+
+## ✨ Features
+
+- **YouTube Video Support:** Load lecture videos using a YouTube URL.
+- **Local Video Upload:** Supports MP4, MOV, MKV, WEBM, and AVI.
+- **Automatic Slide Detection:** Detects changes in presentation slides.
+- **Stable Frame Capture:** Waits for slide transitions to finish before capturing.
+- **Sharp Frame Selection:** Selects representative frames from stable slides.
+- **Duplicate Removal:** Identifies and removes near-identical slides.
+- **Teacher Removal Assistance:** Uses temporal clean-up to reduce the effect of a moving teacher.
+- **Webcam/PiP Masking:** Optionally masks a fixed webcam overlay.
+- **Memory Optimization:** Resizes frames and limits the number of retained samples.
+- **Slide Preview:** Review and exclude unwanted slides before exporting.
+
+## 📥 Export Formats
+
+| Format | Description |
+|---|---|
+| Original PPTX | Captured slides inserted as PowerPoint images |
+| Editable-text PPTX | Original images with OCR-recognized editable text elements |
+| PDF | All extracted slides in a PDF document |
+| ZIP | Individual extracted slide images |
+
+## 🛠️ Technology Stack
+
+- **Python** – Core programming language
+- **Streamlit** – Web-based user interface
+- **OpenCV** – Video processing and frame extraction
+- **NumPy** – Image and numerical processing
+- **Pillow** – Image manipulation
+- **ImageHash** – Duplicate slide detection
+- **yt-dlp** – Authorized YouTube video retrieval
+- **python-pptx** – PowerPoint generation
+- **ReportLab** – PDF generation
+- **Tesseract OCR / Pytesseract** – Text recognition
+
+## 🚀 Installation
+
+### Prerequisites
+
+- Windows 10 or Windows 11
+- Python 3.11 or 3.12 recommended
+- Git
+- Internet connection for YouTube video retrieval
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/SlideSnap.git
+```
+
+### 2. Open the project folder
+
+```bash
+cd SlideSnap
+```
+
+### 3. Create a virtual environment
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
 ```
 
-If Python 3.11 is not installed, use an installed Python version with `py --list`.
-Python 3.11 or 3.12 is recommended for broad package compatibility.
-
-## Important module filename
-
-Keep `app.py` and `slide_extractor.py` in the same folder. Do not rename
-`slide_extractor.py` to `extractor.py`, because `app.py` imports `slide_extractor`.
-
-## YouTube download note
-
-The downloader selects an available video stream. Audio is not needed for
-frame extraction. If yt-dlp reports that some YouTube formats are unavailable,
-install a supported JavaScript runtime such as Deno and update yt-dlp:
+### 4. Activate the environment
 
 ```powershell
-winget install DenoLand.Deno
-python -m pip install -U "yt-dlp[default]"
+.\.venv\Scripts\Activate.ps1
 ```
 
-Only process videos you own or are authorized to use. Follow YouTube's terms
-and applicable copyright rules. This project does not bypass DRM or private
-access controls.
+If PowerShell blocks script execution for the current session, run:
 
-## Features
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
 
-- Automatic full-frame scene-change detection
-- Near-duplicate slide removal
-- Original image-based PPTX export
-- OCR-assisted editable-text PPTX export (requires Tesseract OCR)
-- PDF export and ZIP of extracted slide images
+### 5. Install dependencies
 
-The editable-text PPTX retains the original slide image and adds OCR text
-elements. It is not a full reconstruction of diagrams, photos, equations,
-or complex slide layouts.
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
+### 6. Run the application
 
-## Clean-slide extraction
+```bash
+streamlit run app.py
+```
 
-This version adds temporal clean-up for a teacher moving in front of a projected slide, plus an optional fixed webcam/PiP mask with inpainting.
+The application will open in your browser, usually at:
 
-Limitations: temporal median can recover many areas if the teacher moves and the slide is visible in other sampled frames. A fixed webcam box or body that hides the same text/diagram throughout a slide cannot be reconstructed accurately from that video alone. Inpainting estimates nearby pixels; inspect every preview before exporting. Choose "Best unobstructed frame only" if temporal blending causes ghosting on animated slides.
+```text
+http://localhost:8501
+```
 
+## 📖 How to Use
 
-## Memory optimization
-The detector now downsizes frames to a maximum width of 1600 pixels and retains at most five sharp samples per slide scene, releasing temporary arrays between scenes. This reduces peak RAM use on long/high-resolution videos. Extracted slides use this analysis resolution.
+1. Open SlideSnap in your browser.
+2. Paste a YouTube lecture URL or upload a local video.
+3. Load the video.
+4. Adjust the slide detection settings if necessary.
+5. Click **Analyse lecture and extract slides**.
+6. Wait for the application to detect the slides.
+7. Preview the extracted slides.
+8. Exclude unwanted slides.
+9. Download your PowerPoint, PDF, or slide images.
 
+## ⚙️ Detection Settings
 
-### Low-memory settings
-The detector analyses frames at a maximum width of 1280 pixels and keeps no more than three representative frames per scene. Start with Analysis sampling rate = 1 FPS on laptops with 16 GB RAM.
+SlideSnap provides adjustable settings for improving extraction quality.
 
+| Setting | Purpose |
+|---|---|
+| Analysis sampling rate | Controls how frequently video frames are analysed |
+| Wait after slide change | Allows the new slide to settle before capture |
+| Slide-change sensitivity | Controls how easily a visual change is detected |
+| Teacher removal mode | Selects temporal clean-up or the best unobstructed frame |
+| Webcam/PiP masking | Masks a fixed webcam overlay |
 
-## Capture after slide changes
-The detector waits for a visual transition to settle, ignores transition frames, and selects the sharpest frame from the stable period. It retains only a few resized frames in memory. Large movements across the whole image can still trigger extra transitions; a fixed screen crop is a possible next enhancement.
+### Recommended low-memory settings
+
+For laptops with 16 GB RAM:
+
+- Analysis sampling rate: 1 FPS
+- Wait after slide change: 2 seconds
+- Use the default low-memory processing
+- Enable PiP masking only when required
+
+## 🧠 How It Works
+
+```text
+YouTube URL / Local Video
+          |
+          v
+     Load Video
+          |
+          v
+   Analyse Video Frames
+          |
+          v
+   Detect Slide Changes
+          |
+          v
+ Wait for Slide to Settle
+          |
+          v
+ Select Sharp Representative Frame
+          |
+          v
+ Remove Near-Duplicates
+          |
+          v
+     Preview Slides
+          |
+          v
+ Export PPTX / PDF / ZIP
+```
+
+## ⚠️ Limitations
+
+- A teacher permanently covering text or diagrams cannot be accurately removed from the original video.
+- Inpainting estimates hidden areas; it cannot guarantee recovery of missing content.
+- Temporal clean-up works best when the teacher moves and different parts of the slide become visible in other frames.
+- Animated slides and frequent transitions may require adjusted detection settings.
+- Editable-text PowerPoint uses OCR and does not fully reconstruct complex diagrams, equations, images, or layouts.
+- Video processing time depends on video duration, resolution, and computer performance.
+
+## ⚖️ Copyright and Responsible Use
+
+Only process videos that you own or are authorized to use.
+
+Users are responsible for complying with YouTube's Terms of Service and applicable copyright laws. SlideSnap does not bypass DRM or private-access restrictions.
+
+## 🤝 Contributing
+
+Contributions, bug reports, feature requests, and suggestions are welcome.
+
+1. Fork this repository.
+2. Create a new branch.
+3. Make your changes.
+4. Submit a pull request.
+
+## 🔮 Future Improvements
+
+- More accurate slide-region detection
+- Better teacher and object removal
+- Improved transition and animation detection
+- OCR-based slide text extraction
+- Improved slide quality and resolution
+- More export customization options
+
+## 👨‍💻 Author
+
+**YOUR NAME**
+
+GitHub: [YOUR_GITHUB_PROFILE](https://github.com/YOUR_USERNAME)
+
+---
+
+⭐ If you find SlideSnap useful, consider giving the repository a star!
+
+**Built with Python ❤️**
