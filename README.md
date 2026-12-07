@@ -16,6 +16,9 @@ SlideSnap is a Python-based application that detects presentation slides in YouT
 - **Webcam/PiP Masking:** Optionally masks a fixed webcam overlay.
 - **Memory Optimization:** Resizes frames and limits the number of retained samples.
 - **Slide Preview:** Review and exclude unwanted slides before exporting.
+- 
+## Live Demo
+https://slidesnap-odfkjvuf3mp47xqhze7xvt.streamlit.app/
 
 ## 📥 Export Formats
 
